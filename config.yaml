@@ -1,0 +1,79 @@
+# Face Attendance System Configuration
+
+camera:
+  device_id: 0
+  resolution: [1280, 720]
+  fps: 30
+
+recognition:
+  model: "hog"  # Options: "hog" (faster, CPU) or "cnn" (more accurate, GPU)
+  tolerance: 0.6  # Lower = stricter matching (0.0 to 1.0)
+  confidence_threshold: 0.9  # Minimum confidence for positive identification
+  process_every_n_frames: 2  # Process every Nth frame to reduce CPU load
+  num_jitters: 1  # Number of times to re-sample face for encoding (higher = more accurate but slower)
+
+registration:
+  min_images: 10  # Minimum number of images to capture per student
+  image_quality_threshold: 0.7  # Minimum quality score for captured images
+
+database:
+  path: "database/fass.db"
+  backup_enabled: true
+  backup_interval_hours: 24
+  backup_path: "database/backups/"
+
+encodings:
+  path: "encodings/encodings.pkl"
+  backup_enabled: true
+
+logging:
+  level: "INFO"  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  max_file_size_mb: 100
+  backup_count: 5
+  log_directory: "logs/"
+  files:
+    system: "system.log"
+    attendance: "attendance.log"
+    security: "security.log"
+    performance: "performance.log"
+
+security:
+  session_timeout_minutes: 30
+  max_login_attempts: 5
+  lockout_duration_minutes: 15
+  password_hash_rounds: 12  # bcrypt cost factor
+  encryption_algorithm: "AES-256"
+
+performance:
+  encoding_cache_size: 1000  # Maximum number of encodings to keep in memory
+  student_cache_ttl_seconds: 300  # Time-to-live for student data cache
+  dashboard_cache_ttl_seconds: 300  # Time-to-live for dashboard data cache
+
+attendance:
+  csv_format:
+    delimiter: ","
+    encoding: "utf-8"
+  daily_log_prefix: "attendance_"
+  retention_days: 365  # Number of days to keep attendance records
+
+dashboard:
+  host: "127.0.0.1"
+  port: 5000
+  debug: false
+  secret_key: "change-this-to-a-random-secret-key"  # IMPORTANT: Change in production
+
+ui:
+  registration_window_size: [800, 600]
+  recognition_window_size: [1280, 720]
+  theme: "default"
+  font_size: 12
+
+quality:
+  min_face_size: 100  # Minimum face size in pixels
+  blur_threshold: 100  # Laplacian variance threshold for blur detection
+  brightness_range: [50, 200]  # Acceptable brightness range (0-255)
+  
+liveness:
+  enabled: true
+  blink_detection: true
+  motion_detection: true
