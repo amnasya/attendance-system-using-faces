@@ -15,7 +15,7 @@ We take the security of Face Attendance System for School (FASS) seriously. If y
 ### How to Report
 
 1. **DO NOT** open a public issue
-2. Email the security team at: [your-email@example.com]
+2. Email the security team at: [maafifsyauqi@gmail.com]
 3. Include the following information:
    - Description of the vulnerability
    - Steps to reproduce
@@ -140,7 +140,7 @@ We recognize security researchers who responsibly disclose vulnerabilities:
 ### Contact
 
 For security concerns:
-- Email: [security-email@example.com]
+- Email: [maafifsyauqi@gmail.com]
 - PGP Key: [Link to PGP key if available]
 
 For general questions:
