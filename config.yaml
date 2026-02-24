@@ -1,79 +1,328 @@
 # Face Attendance System Configuration
+# This file contains all configurable parameters for the FASS system.
+# Edit values to customize system behavior for your environment.
 
+# ============================================================================
+# CAMERA SETTINGS
+# ============================================================================
 camera:
+  # Camera device ID (integer)
+  # 0 = Built-in/default camera
+  # 1, 2, etc. = External USB cameras
+  # Try different values if camera not detected
   device_id: 0
+  
+  # Camera resolution [width, height] in pixels
+  # Common values: [640, 480], [1280, 720], [1920, 1080]
+  # Higher resolution = better quality but slower processing
+  # Recommended: [1280, 720] for balance of quality and speed
   resolution: [1280, 720]
+  
+  # Frames per second (FPS)
+  # Higher FPS = smoother video but more CPU usage
+  # Typical range: 15-30
   fps: 30
 
+# ============================================================================
+# RECOGNITION SETTINGS
+# ============================================================================
 recognition:
-  model: "hog"  # Options: "hog" (faster, CPU) or "cnn" (more accurate, GPU)
-  tolerance: 0.6  # Lower = stricter matching (0.0 to 1.0)
-  confidence_threshold: 0.9  # Minimum confidence for positive identification
-  process_every_n_frames: 2  # Process every Nth frame to reduce CPU load
-  num_jitters: 1  # Number of times to re-sample face for encoding (higher = more accurate but slower)
+  # Face detection model
+  # "hog" = Histogram of Oriented Gradients (faster, works on CPU)
+  # "cnn" = Convolutional Neural Network (more accurate, requires GPU)
+  # Recommended: "hog" for most systems
+  model: "hog"
+  
+  # Face matching tolerance (distance threshold)
+  # Lower value = stricter matching (fewer false positives, more false negatives)
+  # Higher value = more lenient matching (more false positives, fewer false negatives)
+  # For OpenCV-based encoding: 50 to 100 (Euclidean distance)
+  # Recommended: 70
+  # Default: 70
+  tolerance: 70
+  
+  # Minimum confidence threshold for positive identification (0.0 to 1.0)
+  # Only matches above this confidence will be accepted
+  # Higher value = more strict identification
+  # For OpenCV-based encoding: 0.3 to 0.5 (lower than face_recognition library)
+  # Recommended: 0.4
+  # Default: 0.4
+  confidence_threshold: 0.4
+  
+  # Process every Nth frame to reduce CPU load
+  # 1 = Process every frame (highest accuracy, most CPU, smoothest detection)
+  # 2 = Process every 2nd frame (balanced)
+  # 3-4 = Process every 3rd-4th frame (lower CPU, may miss fast-moving faces)
+  # Recommended: 1 for smooth detection
+  process_every_n_frames: 1
+  
+  # Number of times to re-sample face for encoding (1-10)
+  # Higher value = more accurate encoding but slower
+  # 1 = Fastest (recommended for most cases)
+  # 2-3 = Better accuracy for difficult faces
+  # 10 = Maximum accuracy (very slow)
+  num_jitters: 1
+  
+  # Enable liveness detection to prevent spoofing with photos/videos
+  # true = Enable (recommended for security)
+  # false = Disable (faster but less secure)
+  use_liveness: true
+  
+  # Enable adaptive parameters for varying lighting conditions
+  # true = Automatically adjust to lighting changes (recommended)
+  # false = Use fixed parameters
+  use_adaptive: true
 
+# ============================================================================
+# REGISTRATION SETTINGS
+# ============================================================================
 registration:
-  min_images: 10  # Minimum number of images to capture per student
-  image_quality_threshold: 0.7  # Minimum quality score for captured images
+  # Minimum number of images to capture per student
+  # More images = better accuracy but longer registration time
+  # Recommended: 10-15
+  # Minimum: 5
+  min_images: 10
+  
+  # Minimum quality score for captured images (0.0 to 1.0)
+  # Images below this threshold will be rejected
+  # Lower value = more lenient (accepts lower quality)
+  # Higher value = more strict (requires better quality)
+  # Recommended: 0.6 to 0.8
+  image_quality_threshold: 0.7
 
+# ============================================================================
+# DATABASE SETTINGS
+# ============================================================================
 database:
+  # Path to SQLite database file
+  # Relative to project root
   path: "database/fass.db"
+  
+  # Enable automatic database backups
+  # true = Create backups automatically (recommended)
+  # false = No automatic backups (manual backups only)
   backup_enabled: true
+  
+  # Backup interval in hours
+  # 24 = Daily backups (recommended)
+  # 12 = Twice daily
+  # 168 = Weekly
   backup_interval_hours: 24
+  
+  # Directory for backup files
+  # Backups are named: fass_backup_YYYYMMDD_HHMMSS.db
   backup_path: "database/backups/"
 
+# ============================================================================
+# ENCODING SETTINGS
+# ============================================================================
 encodings:
+  # Path to face encodings pickle file
+  # Contains all student face encodings
   path: "encodings/encodings.pkl"
+  
+  # Enable encoding file backups
+  # true = Create backups when encodings change (recommended)
+  # false = No backups
   backup_enabled: true
 
+# ============================================================================
+# LOGGING SETTINGS
+# ============================================================================
 logging:
-  level: "INFO"  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  # Logging level
+  # DEBUG = Detailed information for debugging
+  # INFO = General informational messages (recommended)
+  # WARNING = Warning messages only
+  # ERROR = Error messages only
+  # CRITICAL = Critical errors only
+  level: "INFO"
+  
+  # Maximum log file size in megabytes
+  # When exceeded, log file is rotated
   max_file_size_mb: 100
+  
+  # Number of backup log files to keep
+  # Older backups are automatically deleted
   backup_count: 5
+  
+  # Directory for log files
   log_directory: "logs/"
+  
+  # Log file names
   files:
-    system: "system.log"
-    attendance: "attendance.log"
-    security: "security.log"
-    performance: "performance.log"
+    system: "system.log"          # General system logs
+    attendance: "attendance.log"  # Attendance-specific logs
+    security: "security.log"      # Security events (login, access)
+    performance: "performance.log" # Performance metrics
 
+# ============================================================================
+# SECURITY SETTINGS
+# ============================================================================
 security:
+  # Dashboard session timeout in minutes
+  # User is automatically logged out after this period of inactivity
+  # Recommended: 30-60 minutes
   session_timeout_minutes: 30
+  
+  # Maximum failed login attempts before account lockout
+  # Prevents brute force attacks
+  # Recommended: 3-5 attempts
   max_login_attempts: 5
+  
+  # Account lockout duration in minutes after max attempts exceeded
+  # User cannot login during this period
+  # Recommended: 15-30 minutes
   lockout_duration_minutes: 15
-  password_hash_rounds: 12  # bcrypt cost factor
+  
+  # Bcrypt password hashing cost factor (4-31)
+  # Higher value = more secure but slower
+  # 12 = Good balance (recommended)
+  # 14-16 = Higher security (slower)
+  password_hash_rounds: 12
+  
+  # Encryption algorithm for sensitive data
+  # AES-256 = Advanced Encryption Standard with 256-bit key (recommended)
   encryption_algorithm: "AES-256"
 
+# ============================================================================
+# PERFORMANCE SETTINGS
+# ============================================================================
 performance:
-  encoding_cache_size: 1000  # Maximum number of encodings to keep in memory
-  student_cache_ttl_seconds: 300  # Time-to-live for student data cache
-  dashboard_cache_ttl_seconds: 300  # Time-to-live for dashboard data cache
+  # Maximum number of face encodings to keep in memory
+  # Higher value = faster recognition but more RAM usage
+  # System tested up to 1000 students
+  # Adjust based on available RAM
+  encoding_cache_size: 1000
+  
+  # Time-to-live for student data cache in seconds
+  # Student information is cached to reduce database queries
+  # 300 = 5 minutes (recommended)
+  # 0 = No caching
+  student_cache_ttl_seconds: 300
+  
+  # Time-to-live for dashboard data cache in seconds
+  # Dashboard data is cached to improve page load times
+  # 300 = 5 minutes (recommended)
+  # 60 = 1 minute (more frequent updates)
+  dashboard_cache_ttl_seconds: 300
 
+# ============================================================================
+# ATTENDANCE SETTINGS
+# ============================================================================
 attendance:
+  # CSV file format settings
   csv_format:
-    delimiter: ","
-    encoding: "utf-8"
+    delimiter: ","        # Column separator (comma for CSV)
+    encoding: "utf-8"     # Character encoding
+  
+  # Prefix for daily attendance log files
+  # Files are named: attendance_YYYY-MM-DD.csv
   daily_log_prefix: "attendance_"
-  retention_days: 365  # Number of days to keep attendance records
+  
+  # Number of days to keep attendance records in database
+  # Older records can be archived to CSV and deleted
+  # 365 = 1 year (recommended)
+  # 180 = 6 months
+  # 730 = 2 years
+  retention_days: 365
 
+# ============================================================================
+# DASHBOARD SETTINGS
+# ============================================================================
 dashboard:
+  # Host address for web dashboard
+  # "127.0.0.1" = Localhost only (recommended for security)
+  # "0.0.0.0" = Accessible from network (requires firewall configuration)
   host: "127.0.0.1"
+  
+  # Port number for web dashboard
+  # 5000 = Default Flask port
+  # Change if port 5000 is already in use
   port: 5000
+  
+  # Debug mode
+  # true = Enable debug mode (development only, NOT for production)
+  # false = Disable debug mode (recommended for production)
   debug: false
-  secret_key: "change-this-to-a-random-secret-key"  # IMPORTANT: Change in production
+  
+  # Secret key for session encryption
+  # IMPORTANT: Change this to a random string in production!
+  # Generate with: python -c "import secrets; print(secrets.token_hex(32))"
+  secret_key: "change-this-to-a-random-secret-key"
 
+# ============================================================================
+# USER INTERFACE SETTINGS
+# ============================================================================
 ui:
+  # Registration window size [width, height] in pixels
   registration_window_size: [800, 600]
+  
+  # Recognition window size [width, height] in pixels
+  # Should match or be smaller than camera resolution
   recognition_window_size: [1280, 720]
+  
+  # UI theme
+  # "default" = Standard theme
+  # Future: Additional themes may be added
   theme: "default"
+  
+  # Font size for UI text
+  # Adjust for readability on different displays
   font_size: 12
 
+# ============================================================================
+# IMAGE QUALITY SETTINGS
+# ============================================================================
 quality:
-  min_face_size: 100  # Minimum face size in pixels
-  blur_threshold: 100  # Laplacian variance threshold for blur detection
-  brightness_range: [50, 200]  # Acceptable brightness range (0-255)
+  # Minimum face size in pixels (width or height)
+  # Faces smaller than this are rejected
+  # Recommended: 80-120 pixels
+  min_face_size: 100
   
+  # Blur detection threshold (Laplacian variance)
+  # Higher value = stricter blur detection
+  # Lower value = more lenient (accepts blurrier images)
+  # Recommended: 80-120
+  # Typical values:
+  #   < 50 = Very blurry
+  #   50-100 = Slightly blurry
+  #   > 100 = Sharp
+  blur_threshold: 100
+  
+  # Acceptable brightness range [min, max] (0-255)
+  # Images outside this range are rejected
+  # [50, 200] = Recommended for most environments
+  # [40, 220] = More lenient (accepts darker/brighter images)
+  # [60, 180] = Stricter (requires better lighting)
+  brightness_range: [50, 200]
+
+# ============================================================================
+# LIVENESS DETECTION SETTINGS
+# ============================================================================
 liveness:
+  # Enable liveness detection
+  # true = Prevent spoofing with photos/videos (recommended)
+  # false = Disable liveness detection (faster but less secure)
   enabled: true
+  
+  # Enable blink detection
+  # Detects natural blinking patterns
+  # true = Enable (recommended)
+  # false = Disable
   blink_detection: true
+  
+  # Enable motion detection
+  # Detects natural micro-movements
+  # true = Enable (recommended)
+  # false = Disable
   motion_detection: true
+
+# ============================================================================
+# NOTES
+# ============================================================================
+# - After changing settings, restart the application for changes to take effect
+# - Backup this file before making changes
+# - Invalid values may cause system errors
+# - See README.md and USER_MANUAL.md for detailed configuration guide
+# - For troubleshooting, see TROUBLESHOOTING.md

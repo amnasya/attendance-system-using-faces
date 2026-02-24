@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - FASS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Monthly Attendance Reports</h2>
+    <p>View and export monthly statistics</p>
+</div>
+
+<div class="filter-panel">
+    <form method="GET" action="{{ url_for('reports') }}" class="filter-form">
+        <div class="filter-row">
+            <div class="form-group">
+                <label for="month">Month</label>
+                <select id="month" name="month" class="form-control">
+                    {% for m in range(1, 13) %}
+                    <option value="{{ m }}" {% if m == month %}selected{% endif %}>
+                        {{ ['January', 'February', 'March', 'April', 'May', 'June',
+                            'July', 'August', 'September', 'October', 'November', 'December'][m-1] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="year">Year</label>
+                <select id="year" name="year" class="form-control">
+                    {% for y in range(2024, 2031) %}
+                    <option value="{{ y }}" {% if y == year %}selected{% endif %}>
+                        {{ y }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="class_name">Class</label>
+                <select id="class_name" name="class_name" class="form-control">
+                    <option value="">All Classes</option>
+                    {% for cls in all_classes %}
+                    <option value="{{ cls }}" {% if cls == class_name %}selected{% endif %}>
+                        {{ cls }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group filter-actions">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary">Generate Report</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="report-container">
+    <div class="report-header">
+        <h3>
+            {% if class_name %}
+                {{ class_name }} - 
+            {% endif %}
+            {{ ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'][month-1] }} {{ year }}
+        </h3>
+        {% if report_data %}
+        <a href="{{ url_for('export_report', month=month, year=year, class_name=class_name) }}" 
+           class="btn btn-secondary">
+            Export to CSV
+        </a>
+        {% endif %}
+    </div>
+    
+    {% if report_data %}
+    <div class="summary-stats">
+        <div class="stat-card">
+            <div class="stat-value">{{ report_data|length }}</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">
+                {{ "%.1f"|format((report_data|sum(attribute='attendance_percentage') / report_data|length) if report_data else 0) }}%
+            </div>
+            <div class="stat-label">Average Attendance</div>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>NIS</th>
+                    <th>Student Name</th>
+                    <th>Class</th>
+                    <th>Days Present</th>
+                    <th>Days Absent</th>
+                    <th>Attendance %</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in report_data %}
+                <tr>
+                    <td>{{ student.nis }}</td>
+                    <td>{{ student.name }}</td>
+                    <td>{{ student.class_name }}</td>
+                    <td>{{ student.total_present }}</td>
+                    <td>{{ student.total_absent }}</td>
+                    <td>
+                        <div class="percentage-cell">
+                            <span class="percentage-value 
+                                {% if student.attendance_percentage >= 90 %}percentage-excellent
+                                {% elif student.attendance_percentage >= 75 %}percentage-good
+                                {% elif student.attendance_percentage >= 60 %}percentage-fair
+                                {% else %}percentage-poor{% endif %}">
+                                {{ "%.2f"|format(student.attendance_percentage) }}%
+                            </span>
+                            <div class="percentage-bar">
+                                <div class="percentage-fill 
+                                    {% if student.attendance_percentage >= 90 %}fill-excellent
+                                    {% elif student.attendance_percentage >= 75 %}fill-good
+                                    {% elif student.attendance_percentage >= 60 %}fill-fair
+                                    {% else %}fill-poor{% endif %}"
+                                    style="width: {{ student.attendance_percentage }}%">
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No data available for the selected period.</p>
+        <p class="empty-state-subtitle">Try selecting a different month or class.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    
+    .page-header h2 {
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    
+    .page-header p {
+        color: #666;
+    }
+    
+    .filter-panel {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+    
+    .filter-form .filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-group label {
+        margin-bottom: 0.5rem;
+        color: #333;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    
+    .form-control {
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 0.95rem;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+    
+    .filter-actions {
+        display: flex;
+        align-items: flex-end;
+    }
+    
+    .report-container {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .report-header h3 {
+        margin: 0;
+        color: #333;
+    }
+    
+    .summary-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #4CAF50;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .report-table th {
+        background: #f5f5f5;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #ddd;
+        white-space: nowrap;
+    }
+    
+    .report-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .report-table tbody tr:hover {
+        background: #f9f9f9;
+    }
+    
+    .percentage-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .percentage-value {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+    
+    .percentage-excellent { color: #28a745; }
+    .percentage-good { color: #4CAF50; }
+    .percentage-fair { color: #ffc107; }
+    .percentage-poor { color: #dc3545; }
+    
+    .percentage-bar {
+        height: 6px;
+        background: #e9ecef;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+    
+    .percentage-fill {
+        height: 100%;
+        transition: width 0.3s ease;
+    }
+    
+    .fill-excellent { background: #28a745; }
+    .fill-good { background: #4CAF50; }
+    .fill-fair { background: #ffc107; }
+    .fill-poor { background: #dc3545; }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #666;
+    }
+    
+    .empty-state p {
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state-subtitle {
+        font-size: 0.9rem;
+        color: #999;
+    }
+</style>
+{% endblock %}

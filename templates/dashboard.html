@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - FASS{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2>Today's Attendance</h2>
+    <p class="date-display">{{ today.strftime('%A, %B %d, %Y') }}</p>
+</div>
+
+<div class="stats-cards">
+    <div class="stat-card">
+        <div class="stat-value">{{ attendance_records|length }}</div>
+        <div class="stat-label">Students Present</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ today.strftime('%H:%M') }}</div>
+        <div class="stat-label">Current Time</div>
+    </div>
+</div>
+
+<div class="attendance-table-container">
+    <div class="table-header">
+        <h3>Attendance Records</h3>
+        <a href="{{ url_for('export_attendance', start_date=today, end_date=today) }}" class="btn btn-secondary">
+            Export Today's Data
+        </a>
+    </div>
+    
+    {% if attendance_records %}
+    <table class="attendance-table">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>NIS</th>
+                <th>Student Name</th>
+                <th>Class</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in attendance_records %}
+            <tr>
+                <td>{{ record.time }}</td>
+                <td>{{ record.nis }}</td>
+                <td>{{ record.student_name }}</td>
+                <td>{{ record.class_name }}</td>
+                <td>
+                    <span class="status-badge status-{{ record.status.lower() }}">
+                        {{ record.status }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>No attendance records for today yet.</p>
+        <p class="empty-state-subtitle">Records will appear here as students are recognized.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        margin-bottom: 2rem;
+    }
+    
+    .dashboard-header h2 {
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    
+    .date-display {
+        color: #666;
+        font-size: 1.1rem;
+    }
+    
+    .stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #4CAF50;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .attendance-table-container {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .table-header h3 {
+        margin: 0;
+        color: #333;
+    }
+    
+    .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .attendance-table th {
+        background: #f5f5f5;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #ddd;
+    }
+    
+    .attendance-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .attendance-table tbody tr:hover {
+        background: #f9f9f9;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .status-present {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-absent {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .status-late {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #666;
+    }
+    
+    .empty-state p {
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state-subtitle {
+        font-size: 0.9rem;
+        color: #999;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-refresh dashboard every 30 seconds
+    setTimeout(function() {
+        location.reload();
+    }, 30000);
+</script>
+{% endblock %}

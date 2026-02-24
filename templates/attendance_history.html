@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance History - FASS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Attendance History</h2>
+    <p>Search and filter attendance records</p>
+</div>
+
+<div class="filter-panel">
+    <form method="GET" action="{{ url_for('attendance_history') }}" class="filter-form">
+        <div class="filter-row">
+            <div class="form-group">
+                <label for="start_date">Start Date</label>
+                <input type="date" 
+                       id="start_date" 
+                       name="start_date" 
+                       class="form-control"
+                       value="{{ start_date.isoformat() }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="end_date">End Date</label>
+                <input type="date" 
+                       id="end_date" 
+                       name="end_date" 
+                       class="form-control"
+                       value="{{ end_date.isoformat() }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="class_name">Class</label>
+                <select id="class_name" name="class_name" class="form-control">
+                    <option value="">All Classes</option>
+                    {% for cls in all_classes %}
+                    <option value="{{ cls }}" {% if cls == class_name %}selected{% endif %}>
+                        {{ cls }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <div class="filter-row">
+            <div class="form-group">
+                <label for="student_name">Student Name</label>
+                <input type="text" 
+                       id="student_name" 
+                       name="student_name" 
+                       class="form-control"
+                       placeholder="Search by name"
+                       value="{{ student_name }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="nis">NIS</label>
+                <input type="text" 
+                       id="nis" 
+                       name="nis" 
+                       class="form-control"
+                       placeholder="Search by NIS"
+                       value="{{ nis }}">
+            </div>
+            
+            <div class="form-group filter-actions">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+                <a href="{{ url_for('attendance_history') }}" class="btn btn-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="results-container">
+    <div class="results-header">
+        <h3>Results ({{ attendance_records|length }} records)</h3>
+        {% if attendance_records %}
+        <a href="{{ url_for('export_attendance', 
+                           start_date=start_date, 
+                           end_date=end_date,
+                           class_name=class_name,
+                           student_name=student_name,
+                           nis=nis) }}" 
+           class="btn btn-secondary">
+            Export to CSV
+        </a>
+        {% endif %}
+    </div>
+    
+    {% if attendance_records %}
+    <div class="table-responsive">
+        <table class="attendance-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>NIS</th>
+                    <th>Student Name</th>
+                    <th>Class</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in attendance_records %}
+                <tr>
+                    <td>{{ record.date }}</td>
+                    <td>{{ record.time }}</td>
+                    <td>{{ record.nis }}</td>
+                    <td>{{ record.student_name }}</td>
+                    <td>{{ record.class_name }}</td>
+                    <td>
+                        <span class="status-badge status-{{ record.status.lower() }}">
+                            {{ record.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No attendance records found matching your criteria.</p>
+        <p class="empty-state-subtitle">Try adjusting your filters or date range.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    
+    .page-header h2 {
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    
+    .page-header p {
+        color: #666;
+    }
+    
+    .filter-panel {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+    
+    .filter-form .filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .filter-form .filter-row:last-child {
+        margin-bottom: 0;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-group label {
+        margin-bottom: 0.5rem;
+        color: #333;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    
+    .form-control {
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 0.95rem;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+    
+    .filter-actions {
+        display: flex;
+        flex-direction: row;
+        gap: 0.5rem;
+        align-items: flex-end;
+    }
+    
+    .filter-actions label {
+        flex: 1;
+    }
+    
+    .results-container {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .results-header h3 {
+        margin: 0;
+        color: #333;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .attendance-table th {
+        background: #f5f5f5;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #ddd;
+        white-space: nowrap;
+    }
+    
+    .attendance-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .attendance-table tbody tr:hover {
+        background: #f9f9f9;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .status-present {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-absent {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .status-late {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #666;
+    }
+    
+    .empty-state p {
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state-subtitle {
+        font-size: 0.9rem;
+        color: #999;
+    }
+</style>
+{% endblock %}

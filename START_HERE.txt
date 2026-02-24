@@ -1,0 +1,104 @@
+================================================================================
+FACE ATTENDANCE SYSTEM FOR SCHOOL (FASS)
+================================================================================
+
+Welcome! This is an automated student attendance system using face recognition.
+
+================================================================================
+QUICK START
+================================================================================
+
+1. INSTALL DEPENDENCIES
+   
+   Windows:
+   > install_dependencies.bat
+   
+   Or manually:
+   > pip install -r requirements.txt
+
+2. INITIALIZE DATABASE
+   
+   > python -m src.utils.init_db
+
+3. CREATE ADMIN USER
+   
+   > create_user.bat
+   
+   Or:
+   > python create_user.py
+
+4. RUN APPLICATION
+   
+   > run.bat
+   
+   Or:
+   > python main.py
+
+================================================================================
+MAIN FEATURES
+================================================================================
+
+1. STUDENT REGISTRATION
+   - Register students with facial images
+   - Automatic face encoding generation
+   - Student data management
+
+2. FACE RECOGNITION
+   - Real-time face detection and recognition
+   - Automatic attendance recording
+   - Duplicate prevention
+
+3. WEB DASHBOARD
+   - View attendance records
+   - Generate reports
+   - Export data to CSV
+
+================================================================================
+DOCUMENTATION
+================================================================================
+
+Complete documentation is available in the docs/ folder:
+
+- docs/USER_MANUAL.md       - Complete user guide
+- docs/QUICK_START.md       - Quick start guide
+- docs/INSTALL_GUIDE.md     - Installation instructions
+- docs/TROUBLESHOOTING.md   - Common issues and solutions
+- docs/API.md               - API documentation
+
+================================================================================
+TESTING & TOOLS
+================================================================================
+
+Testing tools are available in the tools/ folder:
+
+- tools/QUICK_TEST_DETECTION.bat  - Quick detection test
+- tools/TEST_RECOGNITION_NOW.bat  - Recognition test
+- See tools/README.md for more
+
+Utility scripts are in the scripts/ folder:
+
+- scripts/check_*.py        - Health check scripts
+- scripts/verify_*.py       - Verification scripts
+- See scripts/README.md for more
+
+================================================================================
+SYSTEM REQUIREMENTS
+================================================================================
+
+- Python 3.8 or higher
+- Webcam (720p or better)
+- 8GB RAM (16GB recommended)
+- Windows 10, macOS 10.14, or Ubuntu 18.04+
+
+================================================================================
+SUPPORT
+================================================================================
+
+For issues and questions:
+1. Check docs/TROUBLESHOOTING.md
+2. Review documentation in docs/
+3. Check tools/ for debugging utilities
+
+================================================================================
+
+Ready to start? Run: python main.py
